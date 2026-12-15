@@ -1,0 +1,11 @@
+[tool.bandit]
+# Bandit SAST configuration
+# See: https://bandit.readthedocs.io/en/latest/config.html
+# Bandit reads a TOML config only when given explicitly:  bandit -c bandit.toml -r src
+# (targets come from the command line; a "targets" key is only honoured in an INI .bandit file)
+exclude_dirs = ["tests", ".venv", "venv"]
+skips = ["B101"]  # Skip assert warnings (used in tests)
+
+[tool.bandit.assert_used]
+# Allow assert in test files
+skips = ["*/test_*.py", "*/tests/*"]

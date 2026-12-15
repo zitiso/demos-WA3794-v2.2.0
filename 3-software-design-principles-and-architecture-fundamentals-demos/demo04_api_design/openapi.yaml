@@ -1,0 +1,300 @@
+# Hand-written contract for app.py. It describes exactly what the running app
+# serves at /openapi.json (FastAPI generates OpenAPI 3.1.0). OpenAPI 3.2 exists,
+# but FastAPI does not emit it, so this file stays on 3.1.
+openapi: "3.1.0"
+info:
+  title: Jobs API
+  version: "1.0.0"
+  description: |
+    Demo API showing best practices for REST design.
+    Demonstrates HTTP semantics, RFC 9457 errors, cursor pagination,
+    and OpenAPI documentation.
+
+servers:
+  - url: http://localhost:8000
+    description: Local development
+
+paths:
+  /v1/jobs:
+    get:
+      summary: List jobs with cursor pagination
+      operationId: listJobs
+      tags: [Jobs]
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          description: Page size
+          schema:
+            type: integer
+            default: 10
+            minimum: 1
+            maximum: 100
+        - name: cursor
+          in: query
+          required: false
+          description: Pagination cursor
+          schema:
+            type: [string, "null"]
+        - name: status
+          in: query
+          required: false
+          description: Filter by status
+          schema:
+            type: [string, "null"]
+      responses:
+        "200":
+          description: Paginated list of jobs
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedResponse"
+        "400":
+          description: Invalid cursor
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "422":
+          description: Validation failed
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+    post:
+      summary: Create a new job
+      operationId: createJob
+      tags: [Jobs]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JobRequest"
+      responses:
+        "201":
+          description: Job created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JobResponse"
+        "422":
+          description: Validation failed
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+
+  /v1/jobs/{job_id}:
+    parameters:
+      - name: job_id
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      summary: Get a job by ID
+      operationId: getJob
+      tags: [Jobs]
+      responses:
+        "200":
+          description: Job details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JobResponse"
+        "404":
+          description: Job not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "422":
+          description: Validation failed
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+    patch:
+      summary: Partially update a job
+      operationId: updateJob
+      tags: [Jobs]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JobUpdate"
+      responses:
+        "200":
+          description: Updated job
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JobResponse"
+        "404":
+          description: Job not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "422":
+          description: Validation failed (unknown field or invalid value)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+    delete:
+      summary: Delete a job (idempotent)
+      description: Returns 204 whether or not the job existed.
+      operationId: deleteJob
+      tags: [Jobs]
+      responses:
+        "204":
+          description: Job deleted (or did not exist)
+        "422":
+          description: Validation failed
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+
+  /health:
+    get:
+      summary: Liveness check
+      operationId: health
+      tags: [System]
+      responses:
+        "200":
+          description: Service is up
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+
+components:
+  schemas:
+    JobRequest:
+      type: object
+      description: Request to create a new job.
+      required: [name]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+          description: Job name
+          example: "data-export-2026-01"
+        priority:
+          type: integer
+          minimum: 1
+          maximum: 5
+          default: 1
+          description: Priority 1-5
+        tags:
+          type: array
+          maxItems: 10
+          items:
+            type: string
+
+    JobUpdate:
+      type: object
+      description: "Partial update: send only the fields to change (null = leave unchanged)."
+      additionalProperties: false
+      properties:
+        name:
+          type: [string, "null"]
+          minLength: 1
+          maxLength: 200
+        priority:
+          type: [integer, "null"]
+          minimum: 1
+          maximum: 5
+        tags:
+          type: [array, "null"]
+          maxItems: 10
+          items:
+            type: string
+        status:
+          type: [string, "null"]
+          enum: [queued, running, completed, failed, null]
+
+    JobResponse:
+      type: object
+      description: Response for a single job.
+      required: [id, name, priority, tags, status, created_at]
+      properties:
+        id:
+          type: string
+          example: "550e8400-e29b-41d4-a716-446655440000"
+        name:
+          type: string
+        priority:
+          type: integer
+        tags:
+          type: array
+          items:
+            type: string
+        status:
+          type: string
+          description: "One of: queued, running, completed, failed"
+        created_at:
+          type: string
+          description: ISO 8601 timestamp (UTC)
+
+    PaginatedResponse:
+      type: object
+      description: Cursor-paginated list response.
+      required: [data, total]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/JobResponse"
+        next_cursor:
+          type: [string, "null"]
+          description: Cursor for the next page (null when there are no more results)
+        total:
+          type: integer
+          description: Jobs remaining from this cursor position, including this page
+
+    HealthResponse:
+      type: object
+      description: Liveness check response.
+      required: [status, jobs_count]
+      properties:
+        status:
+          type: string
+        jobs_count:
+          type: integer
+
+    ProblemDetail:
+      type: object
+      description: RFC 9457 Problem Details (obsoletes RFC 7807)
+      required: [title, status, detail]
+      properties:
+        type:
+          type: string
+          default: "about:blank"
+          example: "https://api.example.com/problems/job_not_found"
+        title:
+          type: string
+          example: "Not Found"
+        status:
+          type: integer
+          example: 404
+        detail:
+          type: string
+          example: "Job 550e8400-... does not exist."
+        instance:
+          type: [string, "null"]
+        code:
+          type: [string, "null"]
+          description: Machine-readable error code (extension member)
+        errors:
+          type: [array, "null"]
+          description: Field-level validation errors (extension member)
+          items:
+            type: object
+            additionalProperties:
+              type: string

@@ -1,0 +1,39 @@
+# Docs CI: lint, spell-check and validate docs on every PR that touches them.
+# Written for this folder as the repository root. GitHub only runs workflows
+# from the root .github/workflows/, so this file is inert inside the course repo.
+name: docs-ci
+
+on:
+  pull_request:
+    paths:
+      - "docs/**"
+      - "openapi.yaml"
+      - ".markdownlint.yml"
+      - ".spectral.yaml"
+      - "cspell.json"
+
+jobs:
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Custom doc linter
+        run: python lint_docs.py docs/
+
+      - name: Markdown lint
+        run: npx --yes markdownlint-cli@0.50.1 'docs/**/*.md'
+
+      - name: Spell check
+        run: npx --yes cspell@10.7.0 --no-progress 'docs/**/*.md'
+
+      - name: Validate OpenAPI spec
+        run: npx --yes @stoplight/spectral-cli@6.17.1 lint openapi.yaml --fail-severity=error

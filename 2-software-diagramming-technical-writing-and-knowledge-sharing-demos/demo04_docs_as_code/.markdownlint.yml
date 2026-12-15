@@ -1,0 +1,11 @@
+# markdownlint configuration (markdownlint-cli 0.50 / markdownlint-cli2 0.24)
+# Start from all default rules, then switch off only what the team agrees on.
+default: true
+
+# Line length is advisory here (lint_docs.py reports it as INFO, not an error);
+# editors soft-wrap prose. Re-enable with a team limit, e.g. { line_length: 120 }.
+MD013: false
+
+# Allow the same heading text under different parents (e.g. "Request", "Response").
+MD024:
+  siblings_only: true

@@ -1,0 +1,30 @@
+# Files created by running the demos (keep the repo clean between classes)
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# Virtual environments
+.venv/
+venv/
+
+# Test and tool caches
+.pytest_cache/
+.hypothesis/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# Node (npx tools in Ch2)
+node_modules/
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store

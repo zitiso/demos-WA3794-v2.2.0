@@ -1,0 +1,3 @@
+# Spectral ruleset: the built-in OpenAPI rules. Spectral 6 needs a ruleset file
+# (or --ruleset) and stops with "No ruleset has been found" without one.
+extends: ["spectral:oas"]
