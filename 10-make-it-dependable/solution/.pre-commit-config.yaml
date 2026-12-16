@@ -1,0 +1,10 @@
+# Runs before every commit, on the files in that commit only. On an old codebase
+# this is what keeps the effort small: you clean a file when you change it.
+#   pre-commit install
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.7
+    hooks:
+      - id: ruff-check
+        args: [--fix]
+      - id: ruff-format

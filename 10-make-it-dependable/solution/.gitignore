@@ -1,0 +1,10 @@
+# Database created by the order job
+*.db
+
+# Tool caches (this folder is meant to be copied out and become its own repository)
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.venv/

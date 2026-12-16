@@ -18,11 +18,18 @@ share a folder, since Throughput at Scale continues Performance Considerations):
 | `6-security-by-design-demos` | Threat modeling, input validation, JWT auth, secrets, security scanning |
 | `7-8-performance-considerations-and-throughput-at-scale-demos` | Profiling, concurrency, caching, resilience patterns |
 | `9-troubleshooting-strategies-for-developers-demos` | Debugging, structured logging, observability, incident response |
+| `10-make-it-dependable` | Optional lab that brings the course together: protect an inherited script with tests, let tools fix the easy problems, clean what you touch, make it safe to rerun, and write down the why |
 
 Inside each chapter the demos are numbered `demo01` to `demo05`. They build on
 each other: `demo01` usually shows the naive or "what not to do" version, and
 each later demo improves on it until `demo05` shows a realistic, production-style
 approach. Working through them in order tells the story of the chapter.
+
+`10-make-it-dependable` is different: it is one exercise, not a set of demos. The
+`start` folder holds a nightly order job to improve, and `solution` holds one
+possible result. Your instructor gives you a step-by-step lab guide for it, and
+the folder's `README.md` has a shorter version of the steps with less help. It
+uses ideas from chapters 2 to 9, so it works best near the end of the course.
 
 ## What you need
 
@@ -76,7 +83,8 @@ only needed in Chapter 2, and its README explains them.
      -r 5-testing-fundamentals-and-code-quality-tools-demos\requirements.txt `
      -r 6-security-by-design-demos\requirements.txt `
      -r 7-8-performance-considerations-and-throughput-at-scale-demos\requirements.txt `
-     -r 9-troubleshooting-strategies-for-developers-demos\requirements.txt
+     -r 9-troubleshooting-strategies-for-developers-demos\requirements.txt `
+     -r 10-make-it-dependable\requirements.txt
    ```
 
    If you do this, skip the per-chapter install above. Activate this one
@@ -127,6 +135,7 @@ follow its README.
 | 9 Troubleshooting | `demo02_structured_logging` | Structured logs with correlation IDs |
 | 9 Troubleshooting | `demo04_observability_triage` | Triage with RED and USE metrics |
 | 9 Troubleshooting | `demo05_incident_response` | Playbook and postmortem templates to reuse |
+| 10 Make it dependable | `start` | A script that "works" but loses orders and doubles sales when run twice. Make it safe to change, then compare with `solution` |
 
 ## Good to know
 
